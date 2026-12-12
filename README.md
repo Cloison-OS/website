@@ -1,0 +1,21 @@
+# website
+
+Site public de CloisonOS : <https://cloison-os.fr>, généré avec [VitePress](https://vitepress.dev) et publié sur GitHub Pages.
+
+## Développement
+
+```sh
+npm ci --ignore-scripts
+npm run docs:dev      # serveur local
+npm run docs:build    # site statique dans docs/.vitepress/dist
+```
+
+Contenu en français à la racine de `docs/`, traduction anglaise sous `docs/en/`.
+
+## Publication
+
+Chaque push sur `main` déclenche `.github/workflows/pages.yml`. Les actions sont fixées par SHA.
+
+## Licence
+
+[BSD-2-Clause](LICENSE).

@@ -1,0 +1,6 @@
+Contact: https://github.com/Cloison-OS/.github/security/advisories/new
+Contact: mailto:security@cloison-os.fr
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://cloison-os.fr/.well-known/security.txt
+Policy: https://cloison-os.fr/securite
