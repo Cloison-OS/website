@@ -1,3 +1,8 @@
+---
+title: Security and vulnerability reporting
+description: How to report a CloisonOS vulnerability privately (GitHub or security@cloison-os.fr), acknowledgement time and supported versions.
+---
+
 # Security
 
 ## Reporting a vulnerability

@@ -1,3 +1,8 @@
+---
+title: Sécurité et signalement de vulnérabilités
+description: Comment signaler une vulnérabilité de CloisonOS en privé (GitHub ou security@cloison-os.fr), délai d'accusé de réception et versions prises en charge.
+---
+
 # Sécurité
 
 ## Signaler une vulnérabilité
