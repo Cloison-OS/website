@@ -1,5 +1,8 @@
 ---
 layout: home
+title: CloisonOS, a hardened and sovereign FreeBSD router/firewall distribution
+titleTemplate: false
+description: CloisonOS is a router/firewall distribution derived from FreeBSD, hardened for SecNumCloud and the ANSSI BP-028 guide level E, API-driven and deployed as code.
 
 hero:
   name: CloisonOS
@@ -12,6 +15,9 @@ hero:
     - theme: alt
       text: Security
       link: /en/security
+  image:
+    src: /logo.svg
+    alt: "CloisonOS logo: shield with a crenellated tower, padlock, brick wall and blue-white-red arc"
 
 features:
   - title: API first

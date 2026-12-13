@@ -1,5 +1,8 @@
 ---
 layout: home
+title: CloisonOS, distribution routeur/pare-feu FreeBSD durcie et souveraine
+titleTemplate: false
+description: CloisonOS est une distribution routeur/pare-feu dérivée de FreeBSD, durcie pour SecNumCloud et le guide ANSSI BP-028 niveau E, pilotée par API et déployée as-code.
 
 hero:
   name: CloisonOS
@@ -12,6 +15,9 @@ hero:
     - theme: alt
       text: Sécurité
       link: /securite
+  image:
+    src: /logo.svg
+    alt: "Logo CloisonOS : bouclier avec tour crénelée, cadenas, mur de briques et arc bleu-blanc-rouge"
 
 features:
   - title: API First
