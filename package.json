@@ -13,5 +13,8 @@
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
     "vitepress": "1.6.4"
+  },
+  "overrides": {
+    "vite": "6.4.6"
   }
 }
