@@ -1,0 +1,18 @@
+{
+  "versions": [
+    {
+      "version": "v0",
+      "fichier": "v0/openapi.json",
+      "sha256": "f089c87f8dcd4fedc4c3d357e3ea22de082ec527a38817ac408cfcb9016b90d8",
+      "source": {
+        "depot": "Cloison-OS/cloisonos",
+        "chemin": "apispec/openapi.json",
+        "etiquette": null,
+        "reference": "main",
+        "commit": "89af91979aba982a57af40f7f8356e04be8dd100"
+      },
+      "apercu": true,
+      "importe_le": "2026-12-27"
+    }
+  ]
+}

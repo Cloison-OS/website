@@ -1,0 +1,69 @@
+{
+  "$comment": "Valeurs d'exemple de la documentation de l'API v0 (website#9). Clés « Schéma.champ » (null : champ facultatif omis de l'exemple) ; « parametres.<nom> » pour les paramètres ; « operations.<operationId> » pour un corps entier. Le générateur vérifie chaque exemple contre son schéma : un exemple non conforme fait échouer la construction. Adresses de documentation seulement (RFC 5737, RFC 3849, domaines example).",
+  "valeurs": {
+    "AutomaticList.parents": [
+      {
+        "any": false,
+        "enclave": { "id": 2, "name": "edge", "uuid": "019b59e8-2c41-7e82-8a19-3c7b5d0f2a41" },
+        "id": 117,
+        "kind": "tunnel",
+        "name": "siege",
+        "objects": [
+          {
+            "anchor": "cloison/enclaves/2/tunnels/117",
+            "description": "Sources admises du tunnel siege.",
+            "entries": ["192.0.2.0/24", "2001:db8:117::/48"],
+            "kind": "alias",
+            "managed_by": "019b59e8-2c42-7109-b4d2-6e9a1f8c3b75",
+            "managed_by_id": 117,
+            "name": "t117_sources",
+            "read_only": true
+          },
+          {
+            "anchor": "cloison/enclaves/2/tunnels/117",
+            "description": "Trafic du tunnel siege vers l'Enclave edge.",
+            "kind": "rule",
+            "managed_by": "019b59e8-2c42-7109-b4d2-6e9a1f8c3b75",
+            "managed_by_id": 117,
+            "name": "pass in quick on enc0 from <t117_sources> to any",
+            "read_only": true
+          }
+        ],
+        "peers": [
+          {
+            "addresses": ["198.51.100.17", "2001:db8:5::17"],
+            "failures": 0,
+            "name": "siege.example",
+            "next_resolution_at": "2026-12-27T09:46:07Z",
+            "resolved_at": "2026-12-27T09:41:07Z",
+            "stale": false
+          }
+        ],
+        "uuid": "019b59e8-2c42-7109-b4d2-6e9a1f8c3b75"
+      }
+    ],
+    "Status.dns": { "probe": "example.org", "state": "validated" },
+    "Status.flavor": "Flex",
+    "Status.freebsd": "15.0-RELEASE",
+    "Status.product": "CloisonOS",
+    "Status.time_sync": "synchronized",
+    "Status.version": "0.1.0",
+    "Whoami.user": "alice",
+    "Whoami.csrf_token": null,
+    "Whoami.recovery_codes_left": null,
+    "SessionResponse.csrf_token": null,
+    "SessionResponse.recovery_codes_left": null,
+    "SessionRequest.user": "alice",
+    "SessionRequest.password": "phrase de passe d'exemple",
+    "SessionRequest.code": "123456",
+    "parametres.enclave": "edge",
+    "parametres.tunnel": "siege"
+  },
+  "operations": {
+    "getOpenAPI": {
+      "reponses": {
+        "200": { "openapi": "3.1.1", "info": { "title": "API CloisonOS", "version": "v0" }, "paths": { "/status": {} } }
+      }
+    }
+  }
+}

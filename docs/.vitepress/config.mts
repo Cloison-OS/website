@@ -1,4 +1,5 @@
-import { defineConfig, type HeadConfig } from 'vitepress'
+import { existsSync, readFileSync } from 'node:fs'
+import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress'
 
 const github = 'https://github.com/Cloison-OS'
 const site = 'https://cloison-os.fr'
@@ -9,6 +10,13 @@ const themeColor = '#0A1C40' // marine de la charte (docs/brand)
 // passer à la construction : GOOGLE_SITE_VERIFICATION=... npm run docs:build
 // Vide = aucune balise émise.
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION ?? ''
+
+// Barre latérale de la documentation de l'API, produite avec ses pages par
+// scripts/api-pages.mjs (npm run api, lancé par docs:build et docs:dev).
+const apiGenerated = new URL('./generated/api.json', import.meta.url)
+const apiSidebar: DefaultTheme.SidebarItem[] = existsSync(apiGenerated)
+  ? JSON.parse(readFileSync(apiGenerated, 'utf8')).sidebar
+  : []
 
 // Pages traduites : chemin français <-> chemin anglais (sans extension).
 const translations: Record<string, string> = {
@@ -139,6 +147,7 @@ export default defineConfig({
       description: descriptions.fr,
       themeConfig: {
         nav: [
+          { text: 'API', link: '/api/', activeMatch: '^/api/' },
           { text: 'Sécurité', link: '/securite' },
           { text: 'Dépôts', link: github },
         ],
@@ -146,6 +155,7 @@ export default defineConfig({
           message: 'Publié sous licence BSD-2-Clause.',
           copyright: '© 2026 Jonathan GENTILHOMME',
         },
+        sidebar: { '/api/': apiSidebar },
         docFooter: { prev: 'Page précédente', next: 'Page suivante' },
         outline: { label: 'Sur cette page' },
         darkModeSwitchLabel: 'Apparence',
@@ -160,6 +170,8 @@ export default defineConfig({
       description: descriptions.en,
       themeConfig: {
         nav: [
+          // Documentation de l'API en français seulement (website#9).
+          { text: 'API (in French)', link: '/api/' },
           { text: 'Security', link: '/en/security' },
           { text: 'Repositories', link: github },
         ],
@@ -175,7 +187,29 @@ export default defineConfig({
     // Icône simplifiée (affichée à 24 px) ; alt vide : le nom du site suit
     // immédiatement en texte, l'image est décorative.
     logo: { src: '/favicon.svg', alt: '', width: 24, height: 24 },
-    search: { provider: 'local' },
+    search: {
+      provider: 'local',
+      options: {
+        locales: {
+          root: {
+            translations: {
+              button: { buttonText: 'Rechercher', buttonAriaLabel: 'Rechercher' },
+              modal: {
+                displayDetails: 'Afficher la liste détaillée',
+                resetButtonTitle: 'Effacer la recherche',
+                backButtonTitle: 'Fermer la recherche',
+                noResultsText: 'Aucun résultat pour',
+                footer: { selectText: 'choisir', navigateText: 'naviguer', closeText: 'fermer' },
+              },
+            },
+          },
+        },
+      },
+    },
+    // Le menu des langues mène à l'accueil de l'autre langue : les chemins
+    // traduits diffèrent (securite, en/security) et l'API n'existe qu'en
+    // français ; un lien vers le même chemin dans l'autre langue serait mort.
+    i18nRouting: false,
     socialLinks: [{ icon: 'github', link: github }],
   },
 })
