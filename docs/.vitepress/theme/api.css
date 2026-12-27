@@ -1,0 +1,167 @@
+/* Composants de la documentation de l'API (pages produites par
+   scripts/api-pages.mjs) : méthode, statut, arbre de schéma, tables.
+   Couleurs tirées des variables du thème : modes clair et sombre. */
+
+.api-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc .api-route .api-chemin {
+  padding: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  word-break: break-all;
+}
+
+.api-methode,
+.api-statut {
+  display: inline-block;
+  min-width: 58px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.api-methode-get,
+.api-methode-head { color: var(--vp-c-green-1); background: var(--vp-c-green-soft); }
+.api-methode-post { color: var(--vp-c-indigo-1); background: var(--vp-c-indigo-soft); }
+.api-methode-put,
+.api-methode-patch { color: var(--vp-c-yellow-1); background: var(--vp-c-yellow-soft); }
+.api-methode-delete { color: var(--vp-c-red-1); background: var(--vp-c-red-soft); }
+.api-methode-options,
+.api-methode-trace { color: var(--vp-c-text-2); background: var(--vp-c-default-soft); }
+
+.api-statut-2xx,
+.api-statut-3xx { color: var(--vp-c-green-1); background: var(--vp-c-green-soft); }
+.api-statut-4xx { color: var(--vp-c-yellow-1); background: var(--vp-c-yellow-soft); }
+.api-statut-5xx { color: var(--vp-c-red-1); background: var(--vp-c-red-soft); }
+
+.api-meta {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+/* Arbre d'un schéma : une ligne par champ (nom, type, présence), puis sa
+   description, ses contraintes et ses enfants, en retrait. */
+.api-schema {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.api-schema-entete {
+  margin-bottom: 4px;
+}
+
+.vp-doc ul.api-arbre {
+  margin: 6px 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.vp-doc ul.api-arbre ul.api-arbre {
+  margin-left: 6px;
+  padding-left: 14px;
+  border-left: 2px solid var(--vp-c-divider);
+}
+
+.vp-doc ul.api-arbre > li {
+  margin: 0;
+  padding: 6px 0;
+}
+
+.vp-doc ul.api-arbre > li + li {
+  border-top: 1px dashed var(--vp-c-divider);
+}
+
+.api-champ {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.vp-doc .api-champ .api-nom {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.api-type {
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  color: var(--vp-c-brand-1);
+}
+
+.api-requis,
+.api-facultatif,
+.api-lieu {
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.api-requis { color: var(--vp-c-danger-1); background: var(--vp-c-danger-soft); }
+.api-facultatif { color: var(--vp-c-text-2); background: var(--vp-c-default-soft); }
+.api-lieu { color: var(--vp-c-tip-1); background: var(--vp-c-tip-soft); }
+
+.api-desc {
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+}
+
+.api-schema-entete .api-desc {
+  margin-left: 4px;
+}
+
+.api-contraintes {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+  overflow-wrap: anywhere;
+}
+
+.api-renvoi {
+  font-style: italic;
+  color: var(--vp-c-text-3);
+}
+
+.vp-doc ul.api-liste {
+  padding-left: 1.25rem;
+}
+
+.vp-doc .api-routes td:first-child,
+.vp-doc .api-erreurs td:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.vp-doc .api-routes td:nth-child(2) code,
+.vp-doc .api-erreurs td:nth-child(2) code {
+  white-space: nowrap;
+}
+
+.api-telecharger a {
+  font-weight: 600;
+}
+
+/* Barre latérale : les chemins longs des routes passent à la ligne après
+   une barre oblique (<wbr> posé par le générateur), sinon n'importe où. */
+.VPSidebarItem .text {
+  overflow-wrap: break-word;
+}

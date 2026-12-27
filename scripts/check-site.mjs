@@ -1,9 +1,12 @@
 // Contrôles du site généré (docs/.vitepress/dist), sans dépendance.
-// Usage : node scripts/check-site.mjs [dossier]
+// Usage : node scripts/check-site.mjs [dossier] [--publication]
+//   --publication (ou CLOISON_API_PUBLICATION=1) : construction publique, sans
+//   les aperçus de l'API (voir scripts/api-pages.mjs).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, posix, relative } from "node:path";
+import { EXAMPLE_HOST, isPublication, loadVersions, operations, problems, responseCodes } from "./api/lib.mjs";
 
-const dist = process.argv[2] ?? "docs/.vitepress/dist";
+const dist = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "docs/.vitepress/dist";
 const site = "https://cloison-os.fr";
 const errors = [];
 const fail = (m) => errors.push(m);
@@ -214,10 +217,115 @@ if (existsSync(sitemap)) {
   }
 }
 
+// 8. Documentation de l'API (website#9) et base de connaissances des erreurs
+//    (website#8) : chaque route et chaque code d'erreur des versions visées a
+//    sa page, produite depuis cette spécification (empreinte), et rien d'autre ;
+//    la spécification publiée est celle de la source, servers excepté.
+const publication = isPublication();
+let apiVersions = [];
+try {
+  apiVersions = loadVersions({ publication });
+} catch (e) {
+  fail(`API : ${e.message}`);
+}
+const read = (f) => (existsSync(join(dist, f)) ? readFileSync(join(dist, f), "utf8") : null);
+const marker = (v) => `<meta name="cloison-api-spec" content="${v.version} sha256:${v.sha256}">`;
+const apiPage = (f, v, what) => {
+  const html = read(f);
+  if (html === null) return fail(`API${v ? ` ${v.version}` : ""} : page absente pour ${what} (${f})`), null;
+  if (v && !html.includes(marker(v))) fail(`${f} : produite depuis une autre spécification que ${v.version} (${v.sha256.slice(0, 12)})`);
+  if (v) {
+    const notice = html.includes("Aperçu, version non publiée");
+    if (v.apercu && !notice) fail(`${f} : aperçu sans l'avertissement « version non publiée »`);
+    if (!v.apercu && notice) fail(`${f} : version publiée marquée comme aperçu`);
+    if (v.apercu && metas(html, "name", "robots")[0] !== "noindex") fail(`${f} : aperçu sans noindex`);
+  }
+  return html;
+};
+const listHtml = (d) => (existsSync(join(dist, d)) ? readdirSync(join(dist, d)).filter((f) => f.endsWith(".html")) : []);
+let apiRoutes = 0;
+const apiCodes = new Map();
+if (!read("api/index.html")) fail("API : accueil absent (api/index.html)");
+for (const v of apiVersions) {
+  apiPage(`api/${v.version}/index.html`, v, "la version");
+  const pub = read(`api/${v.version}/openapi.json`);
+  if (pub === null) fail(`API ${v.version} : openapi.json non publié`);
+  else {
+    try {
+      const doc = JSON.parse(pub);
+      if (JSON.stringify({ ...doc, servers: v.spec.servers }) !== JSON.stringify(v.spec)) fail(`api/${v.version}/openapi.json : différent de la spécification importée (hors servers)`);
+      for (const s of doc.servers ?? []) if (new URL(s.url).hostname !== EXAMPLE_HOST) fail(`api/${v.version}/openapi.json : servers hors de l'adresse fictive (${s.url})`);
+    } catch (e) {
+      fail(`api/${v.version}/openapi.json : ${e.message}`);
+    }
+  }
+  const ops = operations(v.spec);
+  const slugs = new Set(ops.map((o) => `${o.slug}.html`));
+  for (const f of listHtml(`api/${v.version}/routes`)) if (!slugs.has(f)) fail(`api/${v.version}/routes/${f} : page sans route dans la spécification`);
+  for (const o of ops) {
+    const html = apiPage(`api/${v.version}/routes/${o.slug}.html`, v, `${o.method.toUpperCase()} ${o.path}`);
+    apiRoutes++;
+    if (!html) continue;
+    if (!html.includes(`>${o.method.toUpperCase()}</span>`)) fail(`api/${v.version}/routes/${o.slug}.html : méthode absente`);
+    for (const [, r] of Object.entries(o.op.responses ?? {})) {
+      for (const c of responseCodes(v.spec, r)) {
+        if (!html.includes(`href="/api/problemes/${c}"`)) fail(`api/${v.version}/routes/${o.slug}.html : erreur ${c} sans lien vers sa page`);
+      }
+    }
+  }
+  for (const [c] of problems(v.spec)) apiCodes.set(c, [...(apiCodes.get(c) ?? []), v]);
+}
+for (const [c, vs] of apiCodes) {
+  const html = apiPage(`api/problemes/${c}.html`, null, `le code ${c}`);
+  for (const v of vs) if (html && !html.includes(marker(v))) fail(`api/problemes/${c}.html : version ${v.version} absente`);
+}
+for (const f of listHtml("api/problemes")) {
+  if (f !== "index.html" && !apiCodes.has(f.replace(/\.html$/, ""))) fail(`api/problemes/${f} : page sans code dans la spécification`);
+}
+if (apiCodes.size && !read("api/problemes/index.html")) fail("API : index des codes d'erreur absent");
+// Aucune version hors de celles visées (en construction publique : aucun aperçu).
+const apiDirs = existsSync(join(dist, "api")) ? readdirSync(join(dist, "api")).filter((d) => /^v\d+$/.test(d)) : [];
+for (const d of apiDirs) if (!apiVersions.some((v) => v.version === d)) fail(`api/${d} : version non visée par cette construction${publication ? " (aperçu exclu de la construction publique)" : ""}`);
+
+// 9. Liens internes : chaque lien (<a href>) vers le site, relatif ou absolu
+//    sur le domaine, mène à une page ou un fichier produits, et son ancre
+//    existe dans la page visée.
+const ids = new Map();
+const idsOf = (f) => {
+  if (!ids.has(f)) ids.set(f, new Set([...readFileSync(f, "utf8").matchAll(/\sid="([^"]+)"/g)].map((m) => decode(m[1]))));
+  return ids.get(f);
+};
+const target = (p) => {
+  const clean = decodeURIComponent(p).replace(/^\/+/, "");
+  const candidates = clean === "" || clean.endsWith("/") ? [`${clean}index.html`] : [clean, `${clean}.html`, `${clean}/index.html`];
+  return candidates.map((c) => join(dist, c)).find((c) => existsSync(c) && !c.endsWith("/"));
+};
+let linkCount = 0;
+for (const file of pages) {
+  const rel = relative(dist, file);
+  const html = readFileSync(file, "utf8");
+  const pageUrl = `/${rel.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")}`;
+  for (const m of html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)) {
+    let href = decode(m[1]);
+    if (href.startsWith(`${site}/`) || href === site) href = href.slice(site.length) || "/";
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//")) continue; // externe, mailto…
+    const [pathPart, hash] = href.split("#");
+    const path = pathPart === "" ? pageUrl : posix.resolve(posix.dirname(pageUrl.endsWith("/") ? `${pageUrl}x` : pageUrl), pathPart.split("?")[0]) + (pathPart.endsWith("/") && pathPart !== "/" ? "/" : "");
+    const t = pathPart === "" ? file : target(path);
+    linkCount++;
+    if (!t) {
+      fail(`${rel} : lien mort ${m[1]}`);
+      continue;
+    }
+    if (hash && t.endsWith(".html") && !idsOf(t).has(decodeURIComponent(hash))) fail(`${rel} : ancre absente ${m[1]}`);
+  }
+}
+
 if (errors.length) {
   for (const e of errors) console.error(`::error::${e}`);
   process.exit(1);
 }
 console.log(
-  `site conforme (${expected.length} fichiers, ${pages.length} pages HTML : titres, descriptions, canonical, Open Graph, JSON-LD ; security.txt, robots.txt, sitemap.xml, favicons, manifeste)`,
+  `site conforme (${expected.length} fichiers, ${pages.length} pages HTML : titres, descriptions, canonical, Open Graph, JSON-LD ; security.txt, robots.txt, sitemap.xml, favicons, manifeste ; ` +
+    `API : ${apiVersions.length} version(s)${publication ? " publiée(s)" : ""}, ${apiRoutes} route(s), ${apiCodes.size} code(s) d'erreur ; ${linkCount} liens internes vérifiés)`,
 );

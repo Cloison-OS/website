@@ -1,0 +1,281 @@
+{
+  "$comment": "Base de connaissances des erreurs de l'API (website#8) : une entrée par code, rédigée pour le site. Le statut, le type et le sens viennent de la spécification (Problem.<code>) ; ce fichier apporte le titre, les informations renvoyées, les causes courantes, la conduite à tenir et l'exemple (detail, errors, en-têtes), vérifié contre le schéma de la variante. Source des contenus : table des codes du référentiel des routes (dépôt docs, docs/architecture/api-routes.md, § 4). Markdown en ligne admis. Un code de la spécification sans entrée fait échouer la construction.",
+  "codes": {
+    "invalid_body": {
+      "titre": "Corps de requête refusé",
+      "informations": [
+        "`detail` : la raison du refus, sans la valeur reçue.",
+        "`errors[].pointer` : pour un champ inconnu, son pointeur JSON (RFC 6901), par exemple `#/admin`."
+      ],
+      "causes": [
+        "Corps vide, ou JSON mal formé (virgule, guillemet, encodage autre que UTF-8).",
+        "Racine du corps qui n'est pas un objet (tableau, chaîne, nombre).",
+        "Champ non prévu par le schéma de la route : aucun champ inconnu n'est ignoré (ADR-0041), même une faute de frappe.",
+        "Seconde valeur JSON après l'objet (deux objets concaténés)."
+      ],
+      "conduite": {
+        "cli": "La CLI construit elle-même ses corps : cette erreur signale une CLI et une appliance de versions différentes. Mettre la CLI à la version de l'appliance.",
+        "web": "L'interface construit elle-même ses corps : recharger la page (fichiers de l'interface à jour) ; si l'erreur persiste, la signaler.",
+        "automatisation": "Comparer le corps envoyé au schéma de la route (page de la route, ou `openapi.json`) ; retirer tout champ non prévu. Ne pas réessayer sans corriger : la requête sera refusée à l'identique."
+      },
+      "exemple": {
+        "detail": "Champ inconnu dans le corps.",
+        "errors": [{ "pointer": "#/admin", "detail": "Champ non prévu par le schéma." }]
+      }
+    },
+    "invalid_field": {
+      "titre": "Valeur d'un champ refusée",
+      "informations": [
+        "`errors[].pointer` : le champ refusé, en pointeur JSON (`#/transport`).",
+        "`errors[].detail` : la règle enfreinte et, pour une énumération, les valeurs admises."
+      ],
+      "causes": [
+        "Valeur hors énumération ; les énumérations sont sensibles à la casse (`\"Cookie\"` au lieu de `\"cookie\"`).",
+        "Chaîne trop longue ou vide, nombre hors bornes, motif non respecté.",
+        "Champ obligatoire absent."
+      ],
+      "conduite": {
+        "cli": "Vérifier les valeurs passées en option ou saisies (longueur, valeurs admises) ; `cloison <commande> -h` rappelle les options.",
+        "web": "Le formulaire signale le champ refusé : corriger sa valeur.",
+        "automatisation": "Lire `errors[].pointer` et `errors[].detail`, corriger la valeur du champ désigné ; les contraintes de chaque champ figurent sur la page de la route."
+      },
+      "exemple": {
+        "detail": "Valeur refusée.",
+        "errors": [{ "pointer": "#/transport", "detail": "Valeurs admises : bearer, cookie." }]
+      }
+    },
+    "invalid_parameter": {
+      "titre": "Paramètre de requête non admis",
+      "informations": ["`errors[].parameter` : chaque paramètre de requête refusé."],
+      "causes": [
+        "Paramètre de requête (`?…`) que la route ne documente pas : aucun n'est ignoré.",
+        "Paramètre d'une version ultérieure de l'API (pagination, filtres), envoyé à une appliance qui ne le connaît pas encore."
+      ],
+      "conduite": {
+        "cli": "La CLI n'ajoute que des paramètres documentés : mettre la CLI à la version de l'appliance.",
+        "web": "Recharger la page ; si l'erreur persiste, la signaler.",
+        "automatisation": "Retirer le paramètre, ou n'employer que ceux que documente la page de la route."
+      },
+      "exemple": {
+        "detail": "Paramètre de requête non admis.",
+        "errors": [{ "parameter": "limit", "detail": "Paramètre non admis par la route." }]
+      }
+    },
+    "invalid_reference": {
+      "titre": "Désignation d'objet illisible",
+      "informations": ["`errors[].parameter` : le paramètre du chemin fautif (`enclave`, `tunnel`…), et la règle enfreinte dans `errors[].detail`."],
+      "causes": [
+        "Nom hors règles : majuscule, caractère autre que minuscules, chiffres, `-` et `_`, premier caractère qui n'est pas une lettre, plus de 31 caractères.",
+        "UUID mal formé (ni forme longue à tirets, ni forme courte de 32 caractères hexadécimaux).",
+        "Identifiant numérique hors bornes (au-delà de 65 535 pour une Enclave ou un tunnel) ou avec un zéro de tête."
+      ],
+      "conduite": {
+        "cli": "Désigner l'objet par son nom, son UUID (forme longue ou courte) ou son identifiant numérique, tels que les affiche la CLI.",
+        "web": "Suivre les liens de l'interface plutôt qu'une adresse saisie ou modifiée à la main.",
+        "automatisation": "Désigner les objets par leur UUID (invariant, forme longue en minuscules telle que rendue par l'API) : c'est la clé à garder dans un état ou un inventaire."
+      },
+      "exemple": {
+        "detail": "Désignation illisible.",
+        "errors": [{ "parameter": "enclave", "detail": "Ni nom valide, ni UUID, ni identifiant de 0 à 65535." }]
+      }
+    },
+    "reserved_name": {
+      "titre": "Mot réservé employé comme nom",
+      "informations": ["`errors[].parameter` : le paramètre qui porte le mot réservé."],
+      "causes": [
+        "Nom d'objet égal à un mot réservé : `automatic`, `status` ou le nom d'une collection (`enclaves`, `tunnels`, `interfaces`…).",
+        "Chemin mal construit, où un mot de collection tombe à la place d'une désignation (`/enclaves/tunnels/…`)."
+      ],
+      "conduite": {
+        "cli": "Choisir un autre nom ; un mot réservé ne désigne jamais un objet.",
+        "web": "Choisir un autre nom.",
+        "automatisation": "Vérifier la construction du chemin (un segment de désignation manquant décale les suivants) ; ne jamais nommer un objet d'un mot réservé."
+      },
+      "exemple": {
+        "detail": "Mot réservé.",
+        "errors": [{ "parameter": "enclave", "detail": "Mot réservé : ne désigne aucun objet." }]
+      }
+    },
+    "unauthenticated": {
+      "titre": "Aucune session présentée",
+      "informations": ["En-tête `WWW-Authenticate: Bearer realm=\"cloisonos\"` (RFC 6750)."],
+      "causes": [
+        "Requête sans en-tête `Authorization` ni cookie de session.",
+        "En-tête `Authorization` d'un autre schéma que `Bearer`.",
+        "Cookie de session non envoyé (adresse autre que celle de l'interface, cookie bloqué par le navigateur)."
+      ],
+      "conduite": {
+        "cli": "`cloison login`, puis relancer la commande.",
+        "web": "Se connecter : l'interface affiche l'écran de connexion.",
+        "automatisation": "Ouvrir une session (`POST /api/v0/session`) et joindre `Authorization: Bearer <jeton>` à chaque requête ; les automates passeront au certificat client mTLS quand il sera accepté."
+      },
+      "exemple": {
+        "detail": "Session requise.",
+        "entetes": { "WWW-Authenticate": "Bearer realm=\"cloisonos\"" }
+      }
+    },
+    "invalid_token": {
+      "titre": "Session inconnue, expirée ou fermée",
+      "informations": [
+        "En-tête `WWW-Authenticate` avec `error=\"invalid_token\"`.",
+        "Par cookie : le cookie de session est effacé (`Set-Cookie` avec `Max-Age=0`)."
+      ],
+      "causes": [
+        "Session expirée : 15 minutes par défaut, 60 au plus, non renouvelable.",
+        "Session fermée (`DELETE /api/v0/session`, `cloison logout`) ou révoquée.",
+        "Requête adressée à un autre nœud d'un cluster : les sessions sont propres à chaque nœud.",
+        "Jeton tronqué ou altéré."
+      ],
+      "conduite": {
+        "cli": "La CLI affiche « session expirée ou fermée » : `cloison login`.",
+        "web": "L'interface revient à l'écran de connexion : se reconnecter.",
+        "automatisation": "Rouvrir une session puis rejouer la requête, une seule fois ; ne pas boucler sur cette erreur."
+      },
+      "exemple": {
+        "detail": "Session inconnue ou expirée.",
+        "entetes": { "WWW-Authenticate": "Bearer realm=\"cloisonos\", error=\"invalid_token\"" }
+      }
+    },
+    "authentication_failed": {
+      "titre": "Identifiants refusés",
+      "informations": ["Aucune, à dessein : la réponse est la même quel que soit le motif (compte, phrase de passe, second facteur, groupe), avec un délai plancher commun de 1,5 s."],
+      "causes": [
+        "Compte, phrase de passe ou code TOTP erroné ; code TOTP expiré (horloge du téléphone ou de l'appliance décalée).",
+        "Code de secours déjà employé.",
+        "Compte qui n'est pas membre de `cloison-admin`.",
+        "Compte initial : il n'a jamais accès à l'API, seulement à la console (ADR-0018)."
+      ],
+      "conduite": {
+        "cli": "Vérifier compte, phrase de passe et code, puis relancer `cloison login`. Après 10 échecs en 5 minutes : `too_many_attempts`.",
+        "web": "Vérifier compte, phrase de passe et code ; l'heure du téléphone doit être juste pour le code TOTP.",
+        "automatisation": "Ne pas réessayer en boucle : chaque échec compte pour la limite (10 en 5 minutes par origine et par compte). Vérifier le secret employé, hors de l'appliance."
+      },
+      "exemple": { "detail": "Identifiants refusés." }
+    },
+    "csrf_failed": {
+      "titre": "Jeton anti-CSRF absent ou faux",
+      "informations": ["`detail` ; événement d'audit `session.csrf_refused` sur l'appliance."],
+      "causes": [
+        "Écriture (`POST`, `PUT`, `PATCH`, `DELETE`) par cookie de session sans en-tête `X-CSRF-Token`.",
+        "Jeton d'une session précédente (page restée ouverte après une reconnexion).",
+        "Requête forgée par un autre site : c'est précisément ce que le contrôle bloque."
+      ],
+      "conduite": {
+        "cli": "Non concernée : la CLI emploie un jeton Bearer, jamais le cookie.",
+        "web": "Recharger la page : l'interface relit le jeton (`GET /api/v0/whoami`).",
+        "automatisation": "Employer le jeton Bearer (transport par défaut) plutôt que le cookie ; avec le cookie, joindre `X-CSRF-Token` rendu à l'ouverture de session et par `whoami`."
+      },
+      "exemple": { "detail": "Jeton anti-CSRF absent ou invalide." }
+    },
+    "not_found": {
+      "titre": "Route ou objet inconnu",
+      "informations": ["Aucune : erreur générique, `type` vaut `about:blank`."],
+      "causes": [
+        "Chemin sans le préfixe de version (`/api/status` au lieu de `/api/v0/status`) ou avec une faute de frappe ; les chemins sont sensibles à la casse.",
+        "Objet désigné qui n'existe pas (supprimé, renommé, autre Enclave).",
+        "Route d'une version ultérieure de l'API."
+      ],
+      "conduite": {
+        "cli": "Vérifier la désignation de l'objet (nom, UUID ou identifiant) ; un nom peut avoir changé, l'UUID jamais.",
+        "web": "Revenir à la liste des objets : l'objet a pu être supprimé ou renommé.",
+        "automatisation": "Vérifier le chemin (préfixe `/api/v0/`) et la désignation ; un objet renommé reste joignable par son UUID."
+      },
+      "exemple": { "detail": "Route ou objet inconnu." }
+    },
+    "method_not_allowed": {
+      "titre": "Méthode non admise sur la route",
+      "informations": ["En-tête `Allow` : les méthodes admises sur le chemin (`GET, HEAD` ; `DELETE, POST`). Erreur générique : `type` vaut `about:blank`."],
+      "causes": [
+        "Méthode que la route n'admet pas (`PUT` sur une route en lecture seule).",
+        "Client ou bibliothèque qui envoie une autre méthode que celle documentée par la page de la route."
+      ],
+      "conduite": {
+        "cli": "Mettre la CLI à la version de l'appliance.",
+        "web": "Recharger la page ; si l'erreur persiste, la signaler.",
+        "automatisation": "Employer une méthode de l'en-tête `Allow` ; une route `GET` admet aussi `HEAD`."
+      },
+      "exemple": {
+        "detail": "Méthode non admise sur cette route.",
+        "entetes": { "Allow": "GET, HEAD" }
+      }
+    },
+    "payload_too_large": {
+      "titre": "Corps de requête trop grand",
+      "informations": [
+        "`max_bytes` : la limite dépassée, en octets.",
+        "Connexion fermée quand la longueur annoncée (`Content-Length`) suffit à refuser."
+      ],
+      "causes": [
+        "Corps au-delà de la limite de la route : 4 Kio pour la session, 64 Kio pour un objet.",
+        "Corps de plus de 64 Kio sans en-tête d'opération groupée (`X-Force-Create: true` ou `X-Force-Delete: true`).",
+        "Corps au-delà du plafond absolu de 2 Mio, quels que soient les en-têtes."
+      ],
+      "conduite": {
+        "cli": "Réduire la saisie (une phrase de passe tient en 256 octets au plus).",
+        "web": "Réduire la saisie.",
+        "automatisation": "Réduire le corps ou le découper ; au-delà de 64 Kio, seule une opération groupée est admise, jusqu'à 2 Mio, sur une route qui l'admet. Le contrôle a lieu avant l'authentification : il ne dit rien des droits."
+      },
+      "exemple": { "detail": "Corps trop grand.", "max_bytes": 4096 }
+    },
+    "unsupported_media_type": {
+      "titre": "Type de corps non pris en charge",
+      "informations": ["`detail`."],
+      "causes": [
+        "Corps envoyé sans `Content-Type: application/json` (formulaire, texte, type absent).",
+        "Outil qui envoie `application/x-www-form-urlencoded` par défaut (`curl -d` sans `-H`)."
+      ],
+      "conduite": {
+        "cli": "Non concernée en usage normal : mettre la CLI à la version de l'appliance si l'erreur apparaît.",
+        "web": "Recharger la page ; si l'erreur persiste, la signaler.",
+        "automatisation": "Envoyer `Content-Type: application/json` avec tout corps (`curl --json` le fait)."
+      },
+      "exemple": { "detail": "Corps JSON attendu (application/json)." }
+    },
+    "too_many_attempts": {
+      "titre": "Trop d'échecs de connexion",
+      "informations": ["En-tête `Retry-After` : le délai avant un nouvel essai, en secondes."],
+      "causes": [
+        "Plus de 10 échecs de connexion en 5 minutes depuis la même origine, ou pour le même compte.",
+        "Automate qui réessaie en boucle avec un secret erroné.",
+        "Tentative de devinette par un tiers : la limite par compte le bloque, quelle que soit l'origine."
+      ],
+      "conduite": {
+        "cli": "La CLI indique le délai (« Nouvel essai possible dans N s ») : attendre, puis `cloison login`.",
+        "web": "Attendre le délai affiché, puis se reconnecter.",
+        "automatisation": "Respecter `Retry-After` ; si les échecs ne viennent pas de vous, alerter l'exploitant (audit `session.limited`)."
+      },
+      "exemple": { "detail": "Trop d'échecs de connexion.", "entetes": { "Retry-After": "300" } }
+    },
+    "auth_unavailable": {
+      "titre": "Vérification des identifiants indisponible",
+      "informations": ["`detail`."],
+      "causes": [
+        "Service de vérification des identifiants (`cloison-authd`) arrêté ou injoignable par l'API.",
+        "Appliance en cours de démarrage ou de mise à jour."
+      ],
+      "conduite": {
+        "cli": "Réessayer plus tard ; si l'erreur persiste, l'exploitant vérifie `cloison-authd` à la console.",
+        "web": "Réessayer plus tard.",
+        "automatisation": "Réessayer avec un délai croissant ; l'erreur ne compte pas comme un échec de connexion. Alerter l'exploitant si elle persiste."
+      },
+      "exemple": { "detail": "Vérification des identifiants indisponible." }
+    },
+    "not_initialized": {
+      "titre": "Appliance non initialisée",
+      "informations": ["En-tête `Retry-After: 30`."],
+      "causes": [
+        "Compte initial pas encore créé sur la console de l'appliance : toute route reçoit cette erreur.",
+        "Seule exception : un corps annoncé au-delà de sa limite reçoit `413 payload_too_large` d'abord."
+      ],
+      "conduite": {
+        "cli": "Créer le compte initial sur la console de l'appliance ; l'API s'ouvre d'elle-même, sans redémarrage.",
+        "web": "L'interface l'indique et propose de vérifier à nouveau : créer d'abord le compte initial sur la console.",
+        "automatisation": "Attendre l'initialisation en respectant `Retry-After` ; un déploiement as-code initialise l'appliance avant tout appel."
+      },
+      "exemple": {
+        "detail": "Appliance non initialisée : le compte initial se crée sur la console.",
+        "entetes": { "Retry-After": "30" }
+      }
+    }
+  }
+}

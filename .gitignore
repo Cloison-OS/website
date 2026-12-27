@@ -2,3 +2,7 @@
 node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+# Pages de l'API, produites par scripts/api-pages.mjs depuis api/ (website#9)
+docs/api/
+docs/public/api/
+docs/.vitepress/generated/
