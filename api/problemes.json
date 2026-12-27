@@ -61,6 +61,29 @@
         "errors": [{ "parameter": "limit", "detail": "Paramètre non admis par la route." }]
       }
     },
+    "invalid_header": {
+      "titre": "En-tête CloisonOS-* refusé",
+      "informations": [
+        "`errors[].parameter` : le nom de chaque en-tête refusé, jamais sa valeur.",
+        "`errors[].detail` : « en-tête non admis d'un client », ou « en-tête répété »."
+      ],
+      "causes": [
+        "En-tête `CloisonOS-*` qu'un client n'a pas à envoyer : seuls `CloisonOS-API-Force-Create`, `CloisonOS-API-Force-Delete` et `CloisonOS-API-CSRF-Token` viennent d'un client. Les noms d'en-têtes sont insensibles à la casse : `cloisonos-api-test` est refusé comme `CloisonOS-API-Test`.",
+        "En-tête d'un espace réservé à nos propres services, `CloisonOS-HTTP-*` ou `CloisonOS-ALLOY-*` : jamais accepté d'un client, même par un intermédiaire.",
+        "`CloisonOS-API-Version` envoyé à une appliance qui ne sert pas encore les révisions mensuelles.",
+        "En-tête admis répété (deux valeurs de `CloisonOS-API-Force-Create`, par exemple) : aucune des deux ne ferait foi.",
+        "Nom écrit avec des soulignés (`CloisonOS_API_Force_Create`) : refusé, certains intermédiaires confondant `_` et `-`."
+      ],
+      "conduite": {
+        "cli": "La CLI n'envoie que des en-têtes admis : cette erreur signale une CLI et une appliance de versions différentes, ou un intermédiaire (proxy, passerelle) qui ajoute des en-têtes. Mettre la CLI à la version de l'appliance ; sinon, vérifier la configuration de l'intermédiaire.",
+        "web": "Recharger la page (fichiers de l'interface à jour) ; si l'erreur persiste, vérifier qu'aucun intermédiaire ni aucune extension du navigateur n'ajoute d'en-tête `CloisonOS-*`.",
+        "automatisation": "Retirer l'en-tête nommé dans `errors[].parameter`, ou employer son nom documenté (les anciens `X-Force-Create`, `X-Force-Delete` et `X-CSRF-Token` sont devenus `CloisonOS-API-Force-Create`, `CloisonOS-API-Force-Delete` et `CloisonOS-API-CSRF-Token`). Un proxy ou un répartiteur placé devant l'appliance ne doit jamais poser d'en-tête `CloisonOS-*`. Le contrôle a lieu avant l'authentification : il ne dit rien des droits."
+      },
+      "exemple": {
+        "detail": "En-tête CloisonOS-* non admis.",
+        "errors": [{ "parameter": "Cloisonos-Alloy-Test", "detail": "en-tête non admis d'un client" }]
+      }
+    },
     "invalid_reference": {
       "titre": "Désignation d'objet illisible",
       "informations": ["`errors[].parameter` : le paramètre du chemin fautif (`enclave`, `tunnel`…), et la règle enfreinte dans `errors[].detail`."],
@@ -156,14 +179,14 @@
       "titre": "Jeton anti-CSRF absent ou faux",
       "informations": ["`detail` ; événement d'audit `session.csrf_refused` sur l'appliance."],
       "causes": [
-        "Écriture (`POST`, `PUT`, `PATCH`, `DELETE`) par cookie de session sans en-tête `X-CSRF-Token`.",
+        "Écriture (`POST`, `PUT`, `PATCH`, `DELETE`) par cookie de session sans en-tête `CloisonOS-API-CSRF-Token`, ou avec l'ancien nom `X-CSRF-Token`, qui n'a plus d'effet.",
         "Jeton d'une session précédente (page restée ouverte après une reconnexion).",
         "Requête forgée par un autre site : c'est précisément ce que le contrôle bloque."
       ],
       "conduite": {
         "cli": "Non concernée : la CLI emploie un jeton Bearer, jamais le cookie.",
         "web": "Recharger la page : l'interface relit le jeton (`GET /api/v0/whoami`).",
-        "automatisation": "Employer le jeton Bearer (transport par défaut) plutôt que le cookie ; avec le cookie, joindre `X-CSRF-Token` rendu à l'ouverture de session et par `whoami`."
+        "automatisation": "Employer le jeton Bearer (transport par défaut) plutôt que le cookie ; avec le cookie, joindre `CloisonOS-API-CSRF-Token` rendu à l'ouverture de session et par `whoami`."
       },
       "exemple": { "detail": "Jeton anti-CSRF absent ou invalide." }
     },
@@ -207,7 +230,7 @@
       ],
       "causes": [
         "Corps au-delà de la limite de la route : 4 Kio pour la session, 64 Kio pour un objet.",
-        "Corps de plus de 64 Kio sans en-tête d'opération groupée (`X-Force-Create: true` ou `X-Force-Delete: true`).",
+        "Corps de plus de 64 Kio sans en-tête d'opération groupée (`CloisonOS-API-Force-Create: true` ou `CloisonOS-API-Force-Delete: true`) ; les anciens noms `X-Force-Create` et `X-Force-Delete` n'ouvrent plus rien.",
         "Corps au-delà du plafond absolu de 2 Mio, quels que soient les en-têtes."
       ],
       "conduite": {

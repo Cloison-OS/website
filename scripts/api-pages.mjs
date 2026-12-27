@@ -231,12 +231,12 @@ function limitsHtml(spec, entry) {
   const { op, params } = entry;
   const limits = spec["x-cloison-body-limits"] ?? {};
   const max = op["x-cloison-max-body"];
-  const bulk = params.filter((p) => p.in === "header" && /^X-Force-(Create|Delete)$/i.test(p.name));
+  const bulk = params.filter((p) => p.in === "header" && /^CloisonOS-API-Force-(Create|Delete)$/i.test(p.name));
   const rows = [];
   if (op.requestBody) rows.push(`<li>Corps : ${max ? `${bytes(max)} au plus` : limits.object ? `${bytes(limits.object)} au plus (objet)` : "limite de la route"}, ${code("413 payload_too_large")} au-delà.</li>`);
   else rows.push(`<li>Aucun corps attendu${limits.object ? ` ; un corps de plus de ${bytes(limits.object)} est refusé (${code("413")}) avant le routage et l'authentification` : ""}.</li>`);
   if (bulk.length) rows.push(`<li>Opération groupée admise : ${bulk.map((p) => code(`${p.name}: true`)).join(" ou ")}, jusqu'à ${bytes(limits.bulk ?? limits.absolute)}.</li>`);
-  else rows.push(`<li>Opération groupée : non admise ; ${code("X-Force-Create")} et ${code("X-Force-Delete")} n'ouvrent ici aucune limite.</li>`);
+  else rows.push(`<li>Opération groupée : non admise ; ${code("CloisonOS-API-Force-Create")} et ${code("CloisonOS-API-Force-Delete")} n'ouvrent ici aucune limite.</li>`);
   if (limits.absolute) rows.push(`<li>Plafond absolu de tout corps : ${bytes(limits.absolute)}.</li>`);
   return `<ul class="api-liste">${rows.join("")}</ul>`;
 }
