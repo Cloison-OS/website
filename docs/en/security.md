@@ -12,11 +12,11 @@ Please **do not** open a public issue for a vulnerability.
 - **Preferred**: GitHub private reporting, in the **Security** tab of the affected repository, then **Report a vulnerability**.
 - **Otherwise**: by email to [security@cloison-os.fr](mailto:security@cloison-os.fr).
 
-We acknowledge reports within 5 working days.
+We acknowledge reports within 14 days at most, usually much sooner.
 
 ## Supported versions
 
-The project is in the design phase: no version is published or supported yet.
+CloisonOS is under development: no image has been released yet. The Windows client exists only as test pre-releases, not for production use, and its publication is on hold.
 
 ## security.txt
 

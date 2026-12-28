@@ -32,6 +32,6 @@ features:
 
 ## Project status
 
-CloisonOS is in the **design** phase: no release has been published yet. Architecture decisions are recorded as ADRs.
+CloisonOS is under **development**: no image has been released yet. Architecture decisions are recorded as ADRs.
 
 Technical stack: FreeBSD, ZFS, pf, BIRD2, strongSwan (IKEv2 only).

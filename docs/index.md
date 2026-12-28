@@ -32,6 +32,6 @@ features:
 
 ## État du projet
 
-CloisonOS est en phase de **conception** : aucune version n'est encore publiée. Les décisions d'architecture sont consignées sous forme d'ADR.
+CloisonOS est en **développement** : aucune image n'est encore publiée. Les décisions d'architecture sont consignées sous forme d'ADR.
 
 Socle technique : FreeBSD, ZFS, pf, BIRD2, strongSwan (IKEv2 uniquement).
