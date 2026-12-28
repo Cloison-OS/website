@@ -44,4 +44,4 @@ Chaque push sur `main` déclenche `.github/workflows/pages.yml` (construction pu
 
 ## Licence
 
-[BSD-2-Clause](LICENSE).
+[BSD-2-Clause](LICENSE). Le nom CloisonOS et ses logos en sont exclus : voir [MARQUES.md](MARQUES.md).
